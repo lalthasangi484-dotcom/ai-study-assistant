@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <h2>📚 AI Study Assistant</h2>
+</nav>
+<div class="container">
+    <div class="features">
+        <div class="card">
+            📄 AI Summary
+        </div>
+        <div class="card">
+            ❓ Quiz Generator
+        </div>
+        <div class="card">
+            🧠 Flashcards
+        </div>
+    </div>
+    <h3>Enter Your Notes</h3>
+    <textarea id="notes"></textarea>
+    <br>
+    <button onclick="generateSummary()">
+        Generate Summary
+    </button>
+    <button onclick="generateQuiz()">
+        Generate Quiz
+    </button>
+    <button onclick="generateFlashcard()">
+
+        Generate Flashcard
+    </button>
+    <h3>Summary</h3>
+    <div id="result"></div>
+    <h3>Quiz</h3>
+    <div id="quiz"></div>
+    <h3>Flashcard</h3>
+    <div id="flashcard"></div>
+</div>
+<script>
+async function generateSummary(){
+    const notes =
+    document.getElementById("notes").value;
+    const response =
+    await fetch(
+    "http://localhost:3000/summarize",
+    {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            notes:notes
+        })
+    });
+    const data =
+    await response.json();
+    document.getElementById("result")
+    .innerText = data.summary;
+}
+async function generateQuiz(){
+
+    const response =
+    await fetch(
+    "http://localhost:3000/quiz",
+    {
+        method:"POST"
+    });
+
+    const data =
+    await response.json();
+
+    document.getElementById("quiz").innerHTML =
+    `
+    <b>${data.question}</b>
+    <br><br>
+
+    A. ${data.options[0]} <br>
+    B. ${data.options[1]} <br>
+    C. ${data.options[2]} <br>
+    D. ${data.options[3]} <br><br>
+
+    <b>Answer:</b> ${data.answer}
+    `;
+}
+async function generateFlashcard(){
+
+    const response =
+    await fetch(
+    "http://localhost:3000/flashcards",
+    {
+        method:"POST"
+    });
+
+    const data =
+    await response.json();
+
+    document.getElementById("flashcard").innerHTML =
+    `
+    <b>Front:</b><br>
+    ${data.front}
+
+    <br><br>
+
+    <b>Back:</b><br>
+    ${data.back}
+    `;
+}
+</script>
+</body>
+</html>
